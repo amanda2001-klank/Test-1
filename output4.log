@@ -1,0 +1,39 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+[1;91merror[0m: [1mError validating: Reference causes a cycle. One of the @relation attributes in this cycle must have `onDelete` and `onUpdate` referential actions set to `NoAction`. Cycle path: User.group → Group.supervisor. (Implicit default `onDelete`: `SetNull`, and `onUpdate`: `Cascade`) Read more at https://pris.ly/d/cyclic-referential-actions[0m
+  [1;94m-->[0m  [4mprisma\schema.prisma:23[0m
+[1;94m   | [0m
+[1;94m22 | [0m  // Relations
+[1;94m23 | [0m  [1;91mgroup          Group?    @relation("GroupMembers", fields: [groupId], references: [id]) [0m
+[1;94m24 | [0m  groupId        String?   @db.ObjectId
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: Reference causes a cycle. One of the @relation attributes in this cycle must have `onDelete` and `onUpdate` referential actions set to `NoAction`. Cycle path: Group.supervisor → User.group. (Implicit default `onDelete`: `SetNull`, and `onUpdate`: `Cascade`) Read more at https://pris.ly/d/cyclic-referential-actions[0m
+  [1;94m-->[0m  [4mprisma\schema.prisma:48[0m
+[1;94m   | [0m
+[1;94m47 | [0m  
+[1;94m48 | [0m  [1;91msupervisor     User?     @relation("GroupSupervisor", fields: [supervisorId], references: [id])[0m
+[1;94m49 | [0m  supervisorId   String?   @db.ObjectId
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: Implicit many-to-many relations are not supported on MongoDB. Please use the syntax defined in https://pris.ly/d/document-database-many-to-many[0m
+  [1;94m-->[0m  [4mprisma\schema.prisma:51[0m
+[1;94m   | [0m
+[1;94m50 | [0m  
+[1;94m51 | [0m  [1;91mpanelMembers   User[]    @relation("GroupPanel")[0m
+[1;94m52 | [0m
+[1;94m   | [0m
+[1;91merror[0m: [1mError validating: Implicit many-to-many relations are not supported on MongoDB. Please use the syntax defined in https://pris.ly/d/document-database-many-to-many[0m
+  [1;94m-->[0m  [4mprisma\schema.prisma:27[0m
+[1;94m   | [0m
+[1;94m26 | [0m  supervisedGroups Group[] @relation("GroupSupervisor")
+[1;94m27 | [0m  [1;91mpanelGroups      Group[] @relation("GroupPanel")[0m
+[1;94m28 | [0m  
+[1;94m   | [0m
+
+Validation Error Count: 4
+[Context: validate]
+
+Prisma CLI Version : 7.3.0

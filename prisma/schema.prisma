@@ -1,0 +1,171 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+}
+
+model User {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  email          String    @unique
+  passwordHash   String?
+  name           String?
+  role           String    @default("STUDENT") 
+  department     String?
+  expertiseTags  String?   // Comma separated tags
+  capacity       Int       @default(5)
+  
+  // Relations
+  group          Group?    @relation("GroupMembers", fields: [groupId], references: [id], onDelete: NoAction, onUpdate: NoAction) 
+  groupId        String?   @db.ObjectId
+  
+  supervisedGroups Group[] @relation("GroupSupervisor")
+  panelAssignments PanelAssignment[] 
+  
+  logs           Log[]
+  grades         Grade[]
+  sentMessages   Message[]
+  notifications  Notification[]
+  
+  supervisorRequests Request[] 
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Group {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  name           String    // Title
+  abstract       String?
+  tags           String?   // Comma separated
+  
+  members        User[]    @relation("GroupMembers")
+  
+  supervisor     User?     @relation("GroupSupervisor", fields: [supervisorId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  supervisorId   String?   @db.ObjectId
+  
+  panelAssignments PanelAssignment[]
+
+  documents      Document[]
+  requests       Request[]
+  messages       Message[]
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model PanelAssignment {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  group    Group  @relation(fields: [groupId], references: [id])
+  groupId  String @db.ObjectId
+  user     User   @relation(fields: [userId], references: [id])
+  userId   String @db.ObjectId
+  
+  createdAt DateTime @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model Request {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  group          Group         @relation(fields: [groupId], references: [id])
+  groupId        String        @db.ObjectId
+  supervisor     User          @relation(fields: [supervisorId], references: [id])
+  supervisorId   String        @db.ObjectId
+  status         String        @default("PENDING") 
+  message        String?
+  
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([groupId, supervisorId])
+}
+
+model Cycle {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  name           String   // e.g. "Fortnight 1 - Oct 1-15"
+  startDate      DateTime
+  endDate        DateTime
+  
+  logs           Log[]
+}
+
+model Log {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  student        User      @relation(fields: [studentId], references: [id])
+  studentId      String    @db.ObjectId
+  cycle          Cycle     @relation(fields: [cycleId], references: [id])
+  cycleId        String    @db.ObjectId
+  
+  content        String    // Summary
+  hours          Int       @default(0)
+  evidenceUrl    String?
+  nextSteps      String?
+  status         String    @default("NOT_SUBMITTED")
+  
+  supervisorComment String?
+  signedAt       DateTime? // Digital signature timestamp
+  
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([studentId, cycleId])
+}
+
+model Document {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  group          Group     @relation(fields: [groupId], references: [id])
+  groupId        String    @db.ObjectId
+  
+  title          String    // e.g. "Project Proposal"
+  type           String    // PDF, PPTX, etc.
+  url            String
+  version        Int       @default(1)
+  status         String    @default("UPLOADED")
+  
+  grades         Grade[]
+  
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Grade {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  document       Document  @relation(fields: [documentId], references: [id])
+  documentId     String    @db.ObjectId
+  grader         User      @relation(fields: [graderId], references: [id])
+  graderId       String    @db.ObjectId
+  
+  score          Float
+  feedback       String?
+  rubricData     String?   // JSON string of criteria scores
+  
+  createdAt      DateTime  @default(now())
+}
+
+model Message {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  group          Group     @relation(fields: [groupId], references: [id])
+  groupId        String    @db.ObjectId
+  sender         User      @relation(fields: [senderId], references: [id])
+  senderId       String    @db.ObjectId
+  
+  content        String
+  
+  createdAt      DateTime  @default(now())
+}
+
+model Notification {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  user           User      @relation(fields: [userId], references: [id])
+  userId         String    @db.ObjectId
+  
+  content        String
+  read           Boolean   @default(false)
+  
+  createdAt      DateTime  @default(now())
+}

@@ -1,0 +1,11 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": MongoDB database "research-flow" at "cluster0.zhdjaot.mongodb.net"
+Error: MongoDB error
+Kind: Server selection timeout: No available servers. Topology: { Type: ReplicaSetNoPrimary, Set Name: atlas-iqyfj4-shard-0, Servers: [ { Address: ac-laiizom-shard-00-02.zhdjaot.mongodb.net:27017, Type: Unknown, Error: Kind: I/O error: No such host is known. (os error 11001), labels: {}, source: None }, { Address: ac-laiizom-shard-00-00.zhdjaot.mongodb.net:27017, Type: Unknown, Error: Kind: I/O error: No such host is known. (os error 11001), labels: {}, source: None }, { Address: ac-laiizom-shard-00-01.zhdjaot.mongodb.net:27017, Type: Unknown, Error: Kind: I/O error: No such host is known. (os error 11001), labels: {}, source: None } ] }, labels: {}, source: None
+   0: schema_commands::commands::schema_push::Calculate from database
+             at schema-engine\commands\src\commands\schema_push.rs:40
+   1: schema_core::state::SchemaPush
+             at schema-engine\core\src\state.rs:531
+
